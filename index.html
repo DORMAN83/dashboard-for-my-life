@@ -1,0 +1,429 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard for My Life</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f5f7f5;
+    color: #34443a;
+}
+
+header {
+    background: #e4eee5;
+    padding: 30px 6%;
+}
+
+header h1 {
+    color: #426b50;
+    margin: 12px 0;
+}
+
+header p {
+    color: #718478;
+}
+
+nav {
+    display: flex;
+    gap: 22px;
+    flex-wrap: wrap;
+    margin-top: 22px;
+}
+
+nav a {
+    color: #426b50;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+main {
+    max-width: 1100px;
+    margin: auto;
+    padding: 30px 20px;
+}
+
+.welcome {
+    margin-bottom: 25px;
+}
+
+.welcome p {
+    color: #78847c;
+    margin-top: 8px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.card {
+    background: white;
+    padding: 24px;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px #00000008;
+    margin-bottom: 20px;
+}
+
+.card h2 {
+    color: #426b50;
+    margin-bottom: 16px;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0;
+    border: 1px solid #dce5dd;
+    border-radius: 8px;
+    font: inherit;
+}
+
+textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+button {
+    background: #648b6d;
+    color: white;
+    border: none;
+    padding: 11px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin: 5px 0;
+}
+
+button:hover {
+    background: #426b50;
+}
+
+ul {
+    list-style: none;
+    margin-top: 15px;
+}
+
+li {
+    padding: 12px 0;
+    border-bottom: 1px solid #edf0ed;
+    overflow-wrap: anywhere;
+}
+
+li button {
+    margin-left: 8px;
+    padding: 6px 10px;
+}
+
+.completed {
+    text-decoration: line-through;
+    color: #9aa49c;
+}
+
+.date {
+    color: #718478;
+    margin-bottom: 12px;
+}
+
+footer {
+    text-align: center;
+    padding: 30px;
+    color: #89958b;
+}
+
+@media (max-width: 650px) {
+    .cards {
+        grid-template-columns: 1fr;
+    }
+    header {
+        padding: 24px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <p>MY PERSONAL SPACE</p>
+    <h1>My Life Dashboard 🌿</h1>
+    <p>Organize your life, one day at a time.</p>
+
+    <nav>
+        <a href="#tasks">To-Do List</a>
+        <a href="#goals">Goals</a>
+        <a href="#journal">Journal</a>
+        <a href="#calendar">Calendar</a>
+    </nav>
+</header>
+
+<main>
+
+    <section class="welcome">
+        <h2>Welcome to your dashboard!</h2>
+        <p id="today"></p>
+        <p>A little progress every day adds up.</p>
+    </section>
+
+    <div class="cards">
+
+        <!-- TO-DO LIST -->
+        <section class="card" id="tasks">
+            <h2>✓ My To-Do List</h2>
+            <p>What do you need to accomplish?</p>
+
+            <input id="taskInput"
+                   type="text"
+                   placeholder="Enter a new task">
+
+            <button onclick="addTask()">Add Task</button>
+
+            <ul id="taskList"></ul>
+        </section>
+
+        <!-- GOALS -->
+        <section class="card" id="goals">
+            <h2>☆ My Goals</h2>
+            <p>What are you working toward?</p>
+
+            <input id="goalInput"
+                   type="text"
+                   placeholder="Enter a personal goal">
+
+            <button onclick="addGoal()">Add Goal</button>
+
+            <ul id="goalList"></ul>
+        </section>
+
+        <!-- JOURNAL -->
+        <section class="card" id="journal">
+            <h2>✎ My Journal</h2>
+            <p>Take a moment to reflect on your day.</p>
+
+            <textarea id="journalInput"
+                      placeholder="How was your day?"></textarea>
+
+            <button onclick="saveJournal()">Save Entry</button>
+
+            <ul id="journalList"></ul>
+        </section>
+
+        <!-- CALENDAR -->
+        <section class="card" id="calendar">
+            <h2>▦ My Calendar</h2>
+            <p class="date">Add an upcoming event.</p>
+
+            <input id="eventName"
+                   type="text"
+                   placeholder="Event name">
+
+            <input id="eventDate" type="date">
+
+            <button onclick="addEvent()">Add Event</button>
+
+            <ul id="eventList"></ul>
+        </section>
+
+    </div>
+
+</main>
+
+<footer>
+    Dashboard for My Life | My Personal Productivity Space
+</footer>
+
+<script>
+// Display today's date
+document.getElementById("today").textContent =
+    new Date().toDateString();
+
+// Retrieve saved information
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+let goals = JSON.parse(localStorage.getItem("goals")) || [];
+let journals = JSON.parse(localStorage.getItem("journals")) || [];
+let events = JSON.parse(localStorage.getItem("events")) || [];
+
+// Save information
+function saveData(key, data) {
+    localStorage.setItem(key, JSON.stringify(data));
+}
+
+// TO-DO LIST
+function addTask() {
+    const input = document.getElementById("taskInput");
+
+    if (input.value.trim() === "") return;
+
+    tasks.push({
+        text: input.value.trim(),
+        completed: false
+    });
+
+    saveData("tasks", tasks);
+    input.value = "";
+    displayTasks();
+}
+
+function displayTasks() {
+    const list = document.getElementById("taskList");
+    list.innerHTML = "";
+
+    tasks.forEach((task, index) => {
+        const item = document.createElement("li");
+
+        const label = document.createElement("span");
+        label.textContent = task.text;
+
+        if (task.completed) {
+            label.classList.add("completed");
+        }
+
+        const complete = document.createElement("button");
+        complete.textContent = task.completed ? "Undo" : "Done";
+        complete.onclick = () => {
+            tasks[index].completed = !tasks[index].completed;
+            saveData("tasks", tasks);
+            displayTasks();
+        };
+
+        const remove = document.createElement("button");
+        remove.textContent = "Delete";
+        remove.onclick = () => {
+            tasks.splice(index, 1);
+            saveData("tasks", tasks);
+            displayTasks();
+        };
+
+        item.append(label, complete, remove);
+        list.appendChild(item);
+    });
+}
+
+// GOALS
+function addGoal() {
+    const input = document.getElementById("goalInput");
+
+    if (input.value.trim() === "") return;
+
+    goals.push(input.value.trim());
+    saveData("goals", goals);
+    input.value = "";
+    displayGoals();
+}
+
+function displayGoals() {
+    const list = document.getElementById("goalList");
+    list.innerHTML = "";
+
+    goals.forEach((goal, index) => {
+        const item = document.createElement("li");
+        item.textContent = goal + " ";
+
+        const remove = document.createElement("button");
+        remove.textContent = "Delete";
+        remove.onclick = () => {
+            goals.splice(index, 1);
+            saveData("goals", goals);
+            displayGoals();
+        };
+
+        item.appendChild(remove);
+        list.appendChild(item);
+    });
+}
+
+// JOURNAL
+function saveJournal() {
+    const input = document.getElementById("journalInput");
+
+    if (input.value.trim() === "") return;
+
+    journals.unshift({
+        text: input.value.trim(),
+        date: new Date().toLocaleDateString()
+    });
+
+    saveData("journals", journals);
+    input.value = "";
+    displayJournals();
+}
+
+function displayJournals() {
+    const list = document.getElementById("journalList");
+    list.innerHTML = "";
+
+    journals.forEach(entry => {
+        const item = document.createElement("li");
+
+        const date = document.createElement("strong");
+        date.textContent = entry.date;
+
+        const content = document.createElement("p");
+        content.textContent = entry.text;
+
+        item.append(date, content);
+        list.appendChild(item);
+    });
+}
+
+// CALENDAR
+function addEvent() {
+    const name = document.getElementById("eventName");
+    const date = document.getElementById("eventDate");
+
+    if (name.value.trim() === "" || date.value === "") return;
+
+    events.push({
+        name: name.value.trim(),
+        date: date.value
+    });
+
+    saveData("events", events);
+    name.value = "";
+    date.value = "";
+    displayEvents();
+}
+
+function displayEvents() {
+    const list = document.getElementById("eventList");
+    list.innerHTML = "";
+
+    events.sort((a, b) => a.date.localeCompare(b.date));
+
+    events.forEach((event, index) => {
+        const item = document.createElement("li");
+        item.textContent = event.date + " - " + event.name + " ";
+
+        const remove = document.createElement("button");
+        remove.textContent = "Delete";
+        remove.onclick = () => {
+            events.splice(index, 1);
+            saveData("events", events);
+            displayEvents();
+        };
+
+        item.appendChild(remove);
+        list.appendChild(item);
+    });
+}
+
+// Load saved information when the page opens
+displayTasks();
+displayGoals();
+displayJournals();
+displayEvents();
+
+</script>
+
+</body>
+</html>
